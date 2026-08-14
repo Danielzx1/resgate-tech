@@ -1,0 +1,478 @@
+{
+  "users": [
+    {
+      "id": "user_seed1",
+      "email": "carlos.tecnico@email.com",
+      "senha": "123456",
+      "tipo": "tecnico",
+      "perfilId": "prof_seed1",
+      "nome": "Carlos Andrade",
+      "telefone": null,
+      "genero": null,
+      "fotoUrl": null,
+      "lat": -12.9714,
+      "lng": -38.5014,
+      "endereco": "Barra, Salvador - BA",
+      "enderecoExato": {
+        "rua": "Av. Oceânica",
+        "numero": "500",
+        "bairro": "Barra",
+        "cidade": "Salvador",
+        "estado": "BA",
+        "cep": "40140-130"
+      },
+      "verificacao": {
+        "status": "nao_enviado",
+        "documentoUrl": null
+      },
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    },
+    {
+      "id": "user_seed2",
+      "email": "informatica.bahia@email.com",
+      "senha": "123456",
+      "tipo": "empresa",
+      "perfilId": "prof_seed2",
+      "nome": "Informática Bahia Ltda",
+      "telefone": null,
+      "genero": null,
+      "fotoUrl": null,
+      "lat": -12.9822,
+      "lng": -38.4813,
+      "endereco": "Pituba, Salvador - BA",
+      "enderecoExato": {
+        "rua": "Av. Manoel Dias da Silva",
+        "numero": "1200",
+        "bairro": "Pituba",
+        "cidade": "Salvador",
+        "estado": "BA",
+        "cep": "41830-001"
+      },
+      "verificacao": {
+        "status": "verificado",
+        "documentoUrl": null
+      },
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    },
+    {
+      "id": "user_seed3",
+      "email": "juliana.tvs@email.com",
+      "senha": "123456",
+      "tipo": "tecnico",
+      "perfilId": "prof_seed3",
+      "nome": "Juliana Ferreira",
+      "telefone": null,
+      "genero": "feminino",
+      "fotoUrl": null,
+      "lat": -12.9977,
+      "lng": -38.4614,
+      "endereco": "Itaigara, Salvador - BA",
+      "enderecoExato": {
+        "rua": "Av. Tancredo Neves",
+        "numero": "800",
+        "bairro": "Itaigara",
+        "cidade": "Salvador",
+        "estado": "BA",
+        "cep": "41820-021"
+      },
+      "verificacao": {
+        "status": "pendente",
+        "documentoUrl": null
+      },
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    },
+    {
+      "id": "user_cliente_seed",
+      "email": "maria.cliente@email.com",
+      "senha": "123456",
+      "tipo": "cliente",
+      "perfilId": null,
+      "nome": "Maria Souza",
+      "telefone": null,
+      "genero": null,
+      "fotoUrl": null,
+      "lat": -12.9714,
+      "lng": -38.5014,
+      "endereco": "Barra, Salvador - BA",
+      "enderecoExato": {
+        "rua": "Av. Oceânica",
+        "numero": "300",
+        "bairro": "Barra",
+        "cidade": "Salvador",
+        "estado": "BA",
+        "cep": "40140-130"
+      },
+      "verificacao": {
+        "status": "nao_enviado",
+        "documentoUrl": null
+      },
+      "createdAt": "2026-06-02T10:00:00.000Z"
+    },
+    {
+      "id": "user_msqe4n32_vrevkz",
+      "createdAt": "2026-08-12T17:56:07.262Z",
+      "email": "daniel-oli55@hotmail.com",
+      "senha": "123456",
+      "tipo": "cliente",
+      "perfilId": null,
+      "nome": "Daniel Oliveira Silva",
+      "cpf": "123456",
+      "telefone": null,
+      "genero": null,
+      "fotoUrl": null,
+      "lat": -10.8896,
+      "lng": -37.0685,
+      "endereco": "Av. Filadelfo Dória, 208 - Industrial, Aracaju/SE",
+      "enderecoExato": {
+        "rua": "Av. Filadelfo Dória",
+        "numero": "208",
+        "bairro": "Industrial",
+        "cidade": "Aracaju",
+        "estado": "SE",
+        "cep": "49065390"
+      },
+      "verificacao": {
+        "status": "nao_enviado",
+        "documentoUrl": null
+      },
+      "aceitouLgpd": true,
+      "aceitouLgpdEm": "2026-08-12T17:56:07.261Z"
+    },
+    {
+      "id": "user_msqe6god_q74rb9",
+      "createdAt": "2026-08-12T17:57:32.269Z",
+      "email": "daniel-oli55@gmail.com",
+      "senha": "123456",
+      "tipo": "tecnico",
+      "perfilId": "prof_msqe6goc_ebba7s",
+      "nome": "Danilo Silva",
+      "cpf": "123456",
+      "telefone": null,
+      "genero": null,
+      "fotoUrl": null,
+      "lat": -10.8896,
+      "lng": -37.0685,
+      "endereco": "Av. Filadelfo Dória, 208 - Industrial, Aracaju/SE",
+      "enderecoExato": {
+        "rua": "Av. Filadelfo Dória",
+        "numero": "208",
+        "bairro": "Industrial",
+        "cidade": "Aracaju",
+        "estado": "SE",
+        "cep": "49065390"
+      },
+      "verificacao": {
+        "status": "nao_enviado",
+        "documentoUrl": null
+      },
+      "aceitouLgpd": true,
+      "aceitouLgpdEm": "2026-08-12T17:57:32.268Z"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "prof_seed1",
+      "userId": "user_seed1",
+      "tipo": "tecnico",
+      "nome": "Carlos Andrade",
+      "categoria": "Manutenção de Celulares",
+      "cpf": "111.111.111-11",
+      "certificado": "Certificado SENAI - Reparo de Smartphones",
+      "lat": -12.9714,
+      "lng": -38.5014,
+      "endereco": "Barra, Salvador - BA",
+      "tiposServico": [
+        "online",
+        "presencial_domicilio"
+      ],
+      "estrelasMedia": 4.8,
+      "avaliacoesCount": 32,
+      "boost": true,
+      "bio": "Especialista em troca de tela e reparo de placas, atendo em domicílio.",
+      "ativo": true,
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    },
+    {
+      "id": "prof_seed2",
+      "userId": "user_seed2",
+      "tipo": "empresa",
+      "nome": "Informática Bahia Ltda",
+      "categoria": "Manutenção de Computadores",
+      "cnpj": "12.345.678/0001-90",
+      "lat": -12.9822,
+      "lng": -38.4813,
+      "endereco": "Pituba, Salvador - BA",
+      "tiposServico": [
+        "presencial_loja",
+        "online"
+      ],
+      "estrelasMedia": 4.5,
+      "avaliacoesCount": 58,
+      "boost": false,
+      "bio": "Loja física especializada em formatação, manutenção e upgrade de PCs.",
+      "ativo": true,
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    },
+    {
+      "id": "prof_seed3",
+      "userId": "user_seed3",
+      "tipo": "tecnico",
+      "nome": "Juliana Ferreira",
+      "categoria": "Manutenção de Televisões",
+      "cpf": "222.222.222-22",
+      "certificado": "Certificado Técnico em Eletrônica",
+      "lat": -12.9977,
+      "lng": -38.4614,
+      "endereco": "Itaigara, Salvador - BA",
+      "tiposServico": [
+        "presencial_domicilio"
+      ],
+      "estrelasMedia": 5,
+      "avaliacoesCount": 14,
+      "boost": false,
+      "bio": "Conserto de TVs de todas as marcas, orçamento sem compromisso.",
+      "ativo": true,
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    },
+    {
+      "id": "prof_msqe6goc_ebba7s",
+      "createdAt": "2026-08-12T17:57:32.268Z",
+      "userId": "user_msqe6god_q74rb9",
+      "tipo": "tecnico",
+      "nome": "Danilo Silva",
+      "categoria": "Manutenção de Computadores",
+      "cpf": "123456",
+      "cnpj": null,
+      "certificado": "Tecnico de redes e computadores",
+      "certificadoUrl": "/uploads/1786557451642-bqob7w.png",
+      "lat": -10.8896,
+      "lng": -37.0685,
+      "endereco": "Av. Filadelfo Dória, 208 - Industrial, Aracaju/SE",
+      "enderecoExato": {
+        "rua": "Av. Filadelfo Dória",
+        "numero": "208",
+        "bairro": "Industrial",
+        "cidade": "Aracaju",
+        "estado": "SE",
+        "cep": "49065390"
+      },
+      "localizacaoOrigem": "geolocalizacao_dispositivo",
+      "tiposServico": [
+        "online",
+        "presencial_domicilio",
+        "presencial_loja"
+      ],
+      "estrelasMedia": 0,
+      "avaliacoesCount": 0,
+      "boost": false,
+      "bio": "",
+      "ativo": true,
+      "updatedAt": "2026-08-12T17:57:32.270Z"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev_seed1",
+      "profileId": "prof_seed1",
+      "clienteNome": "Marcos",
+      "estrelas": 5,
+      "comentario": "Trocou a tela do meu celular rapidinho, muito bom!",
+      "createdAt": "2026-06-05T10:00:00.000Z"
+    },
+    {
+      "id": "rev_seed2",
+      "profileId": "prof_seed2",
+      "clienteNome": "Fernanda",
+      "estrelas": 4,
+      "comentario": "Formatou meu PC e resolveu o problema de lentidão.",
+      "createdAt": "2026-06-06T10:00:00.000Z"
+    },
+    {
+      "id": "rev_seed3",
+      "profileId": "prof_seed3",
+      "clienteNome": "Rodrigo",
+      "estrelas": 5,
+      "comentario": "Veio em casa e consertou minha TV no mesmo dia.",
+      "createdAt": "2026-06-07T10:00:00.000Z"
+    }
+  ],
+  "chamados": [
+    {
+      "id": "cham_seed1",
+      "titulo": "Celular não liga mais depois de cair",
+      "descricao": "Meu celular (Samsung Galaxy) caiu no chão ontem à noite e agora não liga de jeito nenhum. Já tentei carregar por umas 2 horas e a tela continua preta, sem nenhuma luz ou vibração. Preciso resolver com urgência porque uso pra trabalhar.",
+      "categoria": "Manutenção de Celulares",
+      "tipoServico": "presencial_domicilio",
+      "clienteId": "user_cliente_seed",
+      "clienteNome": "Maria Souza",
+      "clienteBairro": "Barra",
+      "clienteCidade": "Salvador",
+      "clienteEnderecoExato": {
+        "rua": "Av. Oceânica",
+        "numero": "300",
+        "bairro": "Barra",
+        "cidade": "Salvador",
+        "estado": "BA",
+        "cep": "40140-130"
+      },
+      "clienteTelefone": null,
+      "tecnicoAlvoId": null,
+      "tecnicoAlvoNome": null,
+      "tecnicoAceitoId": null,
+      "tecnicoAceitoNome": null,
+      "status": "aberto",
+      "ordemServico": null,
+      "createdAt": "2026-08-01T14:00:00.000Z"
+    },
+    {
+      "id": "cham_msmu6r7s_gjtuip",
+      "createdAt": "2026-08-10T06:14:35.080Z",
+      "titulo": "O meu Xiaomi 15c caiu e quebrou a tela",
+      "descricao": "O meu celular caiu, preciso de atendimento urgentemente",
+      "categoria": "Manutenção de Computadores",
+      "tipoServico": "presencial_domicilio",
+      "clienteId": "user_msmtk4e8_v46i14",
+      "clienteNome": "Danilo Oliver",
+      "clienteBairro": null,
+      "clienteCidade": null,
+      "clienteEnderecoExato": null,
+      "clienteTelefone": null,
+      "tecnicoAlvoId": null,
+      "tecnicoAlvoNome": null,
+      "tecnicoAceitoId": "prof_msqe6goc_ebba7s",
+      "tecnicoAceitoNome": "Danilo Silva",
+      "status": "acordo_fechado",
+      "ordemServico": {
+        "numero": "501",
+        "dataHora": "2026-08-12T18:02:19.710Z",
+        "clienteNome": "Danilo Oliver",
+        "clienteTelefone": null,
+        "clienteEndereco": null,
+        "tecnicoNome": "Danilo Silva",
+        "categoria": "Manutenção de Computadores",
+        "tipoServico": "presencial_domicilio",
+        "titulo": "O meu Xiaomi 15c caiu e quebrou a tela",
+        "descricao": "O meu celular caiu, preciso de atendimento urgentemente",
+        "valorCombinado": "350",
+        "observacoes": "Combinado a troca da tela do aparelho Xiaomi 15c por uma original."
+      },
+      "aceitoEm": "2026-08-12T18:01:33.318Z",
+      "updatedAt": "2026-08-12T18:02:19.711Z",
+      "acordoFechadoEm": "2026-08-12T18:02:19.710Z"
+    },
+    {
+      "id": "cham_msmub0lp_uf4bhl",
+      "createdAt": "2026-08-10T06:17:53.869Z",
+      "titulo": "O meu Xiaomi 15c caiu e quebrou a tela",
+      "descricao": "ao fechar o acordo, ele geraria uma ordem de serviço, onde teriamos o nome do cliente, nome do tecnico, e todas as informações necessarias onde ambos teriam uma copia e uma prova da ordem de serviço solicitada.",
+      "categoria": "Manutenção de Computadores",
+      "tipoServico": "online",
+      "clienteId": "user_msmtoc1k_uxfeuq",
+      "clienteNome": "Daniel Oliveira Silva",
+      "clienteBairro": null,
+      "clienteCidade": null,
+      "clienteEnderecoExato": null,
+      "clienteTelefone": null,
+      "tecnicoAlvoId": null,
+      "tecnicoAlvoNome": null,
+      "tecnicoAceitoId": "prof_msmtoc1i_9zujw0",
+      "tecnicoAceitoNome": "Daniel Oliveira Silva",
+      "status": "aceito",
+      "ordemServico": null,
+      "aceitoEm": "2026-08-10T06:17:58.311Z",
+      "updatedAt": "2026-08-10T06:17:58.312Z"
+    },
+    {
+      "id": "cham_msqe87a3_rlelid",
+      "createdAt": "2026-08-12T17:58:53.403Z",
+      "titulo": "Tela quebrada",
+      "descricao": "Derrubei o meu Xiaomi 15c e quebrei a tela dele, gostaria de realizar a trocar da tela o mais rapido possivel.",
+      "categoria": "Manutenção de Celulares",
+      "tipoServico": "presencial_domicilio",
+      "clienteId": "user_msqe4n32_vrevkz",
+      "clienteNome": "Daniel Oliveira Silva",
+      "clienteBairro": "Industrial",
+      "clienteCidade": "Aracaju",
+      "clienteEnderecoExato": {
+        "rua": "Av. Filadelfo Dória",
+        "numero": "208",
+        "bairro": "Industrial",
+        "cidade": "Aracaju",
+        "estado": "SE",
+        "cep": "49065390"
+      },
+      "clienteTelefone": null,
+      "tecnicoAlvoId": null,
+      "tecnicoAlvoNome": null,
+      "tecnicoAceitoId": null,
+      "tecnicoAceitoNome": null,
+      "status": "aberto",
+      "ordemServico": null
+    }
+  ],
+  "mensagens": [
+    {
+      "id": "msg_seed1",
+      "chamadoId": "cham_seed1",
+      "autorId": "user_cliente_seed",
+      "autorNome": "Maria Souza",
+      "autorTipo": "cliente",
+      "texto": "Meu celular (Samsung Galaxy) caiu no chão ontem à noite e agora não liga de jeito nenhum. Já tentei carregar por umas 2 horas e a tela continua preta, sem nenhuma luz ou vibração. Preciso resolver com urgência porque uso pra trabalhar.",
+      "createdAt": "2026-08-01T14:00:00.000Z"
+    },
+    {
+      "id": "msg_msmu6r7u_7s1viy",
+      "createdAt": "2026-08-10T06:14:35.082Z",
+      "chamadoId": "cham_msmu6r7s_gjtuip",
+      "autorId": "user_msmtk4e8_v46i14",
+      "autorNome": "Danilo Oliver",
+      "autorTipo": "cliente",
+      "texto": "O meu celular caiu, preciso de atendimento urgentemente"
+    },
+    {
+      "id": "msg_msmub0lr_ummfdm",
+      "createdAt": "2026-08-10T06:17:53.871Z",
+      "chamadoId": "cham_msmub0lp_uf4bhl",
+      "autorId": "user_msmtoc1k_uxfeuq",
+      "autorNome": "Daniel Oliveira Silva",
+      "autorTipo": "cliente",
+      "texto": "ao fechar o acordo, ele geraria uma ordem de serviço, onde teriamos o nome do cliente, nome do tecnico, e todas as informações necessarias onde ambos teriam uma copia e uma prova da ordem de serviço solicitada."
+    },
+    {
+      "id": "msg_msmub416_8bro85",
+      "createdAt": "2026-08-10T06:17:58.314Z",
+      "chamadoId": "cham_msmub0lp_uf4bhl",
+      "autorId": "prof_msmtoc1i_9zujw0",
+      "autorNome": "Daniel Oliveira Silva",
+      "autorTipo": "sistema",
+      "texto": "Daniel Oliveira Silva aceitou o chamado e vai te atender."
+    },
+    {
+      "id": "msg_msqe87a5_qw868h",
+      "createdAt": "2026-08-12T17:58:53.405Z",
+      "chamadoId": "cham_msqe87a3_rlelid",
+      "autorId": "user_msqe4n32_vrevkz",
+      "autorNome": "Daniel Oliveira Silva",
+      "autorTipo": "cliente",
+      "texto": "Derrubei o meu Xiaomi 15c e quebrei a tela dele, gostaria de realizar a trocar da tela o mais rapido possivel."
+    },
+    {
+      "id": "msg_msqebmo9_qenhcg",
+      "createdAt": "2026-08-12T18:01:33.321Z",
+      "chamadoId": "cham_msmu6r7s_gjtuip",
+      "autorId": "prof_msqe6goc_ebba7s",
+      "autorNome": "Danilo Silva",
+      "autorTipo": "sistema",
+      "texto": "Danilo Silva aceitou o chamado e vai te atender."
+    },
+    {
+      "id": "msg_msqecmgw_ricwe2",
+      "createdAt": "2026-08-12T18:02:19.712Z",
+      "chamadoId": "cham_msmu6r7s_gjtuip",
+      "autorId": "prof_msqe6goc_ebba7s",
+      "autorNome": "Danilo Silva",
+      "autorTipo": "sistema",
+      "texto": "Acordo fechado! Ordem de Serviço nº 501 gerada — o endereço completo já está disponível pra vocês dois."
+    }
+  ]
+}

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resgate-Tech — Encontre um técnico especializado</title>
+<meta name="description" content="Encontre um técnico especializado na área de tecnologia baseado na sua localização." />
+<link rel="icon" href="data:,">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ======================= TOPO ======================= -->
+<header class="topbar">
+  <div class="topbar__brand">
+    <span class="beacon-dot" aria-hidden="true"></span>
+    <span class="brand-name">Resgate<span class="brand-name--accent">Tech</span></span>
+  </div>
+
+  <div class="topbar__actions">
+    <button id="btn-theme" class="icon-btn" title="Alternar tema" aria-label="Alternar tema">🌓</button>
+    <div id="auth-area" class="auth-area">
+      <button id="btn-login" class="btn btn--ghost">Entrar</button>
+      <button id="btn-register" class="btn btn--primary">Criar conta</button>
+    </div>
+  </div>
+</header>
+
+<!-- ======================= HERO / MAPA ======================= -->
+<section class="map-hero">
+  <div id="map" class="map-canvas"></div>
+
+  <div class="map-hero__gradient" aria-hidden="true"></div>
+
+  <div class="locate-status" id="locate-status">
+    <span class="beacon-dot beacon-dot--sm" aria-hidden="true"></span>
+    <span id="locate-status-text">Localizando seu dispositivo…</span>
+  </div>
+  <div class="accuracy-hint" id="accuracy-hint" style="display:none;">Arraste o pino roxo para ajustar</div>
+
+  <!-- Barra de busca flutuante, estilo Uber "para onde vamos" -->
+  <div class="search-bar">
+    <div class="search-bar__row">
+      <span class="search-bar__icon">📍</span>
+      <input id="input-endereco" type="text" placeholder="Sua localização" readonly />
+      <button id="btn-relocate" class="btn btn--icon" title="Atualizar localização">⟳</button>
+    </div>
+    <div class="search-bar__row search-bar__row--select">
+      <select id="select-categoria">
+        <option value="">Todas as categorias</option>
+        <option value="Manutenção de Computadores">Manutenção de Computadores</option>
+        <option value="Manutenção de Televisões">Manutenção de Televisões</option>
+        <option value="Manutenção de Celulares">Manutenção de Celulares</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FILTROS DE SERVIÇO ======================= -->
+<nav class="chip-row" id="chip-row" aria-label="Tipo de serviço">
+  <button class="chip is-active" data-tipo="">Todos</button>
+  <button class="chip" data-tipo="online">💻 Online</button>
+  <button class="chip" data-tipo="presencial_domicilio">🏠 Domicílio</button>
+  <button class="chip" data-tipo="presencial_loja">🏪 Loja física</button>
+</nav>
+
+<!-- ======================= LISTA DE TÉCNICOS ======================= -->
+<main class="results">
+  <div class="results__header">
+    <h2>Técnicos perto de você</h2>
+    <button class="btn btn--primary btn--sm" id="btn-abrir-chamado-geral">🆘 Abrir chamado</button>
+  </div>
+  <div class="results__subheader">
+    <span id="results-count" class="results__count">—</span>
+  </div>
+  <div id="lista-tecnicos" class="cards-list">
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+  </div>
+</main>
+
+<!-- ======================= MODAL: DETALHE DO PERFIL ======================= -->
+<div class="sheet-backdrop" id="backdrop-perfil">
+  <div class="sheet" id="sheet-perfil">
+    <div class="sheet__handle"></div>
+    <div id="perfil-conteudo"></div>
+  </div>
+</div>
+
+<!-- ======================= MODAL: LOGIN ======================= -->
+<div class="sheet-backdrop" id="backdrop-login">
+  <div class="sheet sheet--form" id="sheet-login">
+    <div class="sheet__handle"></div>
+    <h3>Entrar</h3>
+    <form id="form-login">
+      <label>E-mail
+        <input type="email" id="login-email" required placeholder="voce@email.com" />
+      </label>
+      <label>Senha
+        <input type="password" id="login-senha" required placeholder="••••••••" />
+      </label>
+      <p class="form-error" id="login-erro"></p>
+      <button type="submit" class="btn btn--primary btn--block">Entrar</button>
+    </form>
+    <p class="sheet__hint">Não tem conta? <a href="#" id="link-ir-cadastro">Criar conta</a></p>
+    <p class="sheet__demo">Demo: carlos.tecnico@email.com / 123456</p>
+  </div>
+</div>
+
+<!-- ======================= MODAL: CRIAÇÃO DE PERFIL ======================= -->
+<div class="sheet-backdrop" id="backdrop-cadastro">
+  <div class="sheet sheet--form" id="sheet-cadastro">
+    <div class="sheet__handle"></div>
+    <h3>Criar conta</h3>
+
+    <div class="tabs" id="cadastro-tabs">
+      <button class="tab is-active" data-tipo="cliente">Cliente</button>
+      <button class="tab" data-tipo="tecnico">Técnico autônomo</button>
+      <button class="tab" data-tipo="empresa">Empresa</button>
+    </div>
+
+    <form id="form-cadastro">
+      <label>E-mail (login)
+        <input type="email" id="cad-email" required placeholder="voce@email.com" />
+      </label>
+      <label>Senha
+        <input type="password" id="cad-senha" required minlength="6" placeholder="mínimo 6 caracteres" />
+      </label>
+
+      <!-- Nome (todos os tipos) -->
+      <label>Nome completo <span id="label-nome-tipo"></span>
+        <input type="text" id="cad-nome" required placeholder="Nome completo ou razão social" />
+      </label>
+
+      <!-- CPF: cliente e técnico -->
+      <label class="campo-perfil" data-para="cliente,tecnico">CPF
+        <input type="text" id="cad-cpf" placeholder="000.000.000-00" />
+      </label>
+
+      <!-- CNPJ: empresa -->
+      <label class="campo-perfil" data-para="empresa">CNPJ
+        <input type="text" id="cad-cnpj" placeholder="00.000.000/0000-00" />
+      </label>
+
+      <!-- Certificado: técnico -->
+      <label class="campo-perfil" data-para="tecnico">Certificado
+        <input type="text" id="cad-certificado" placeholder="Ex: Certificado SENAI - Reparo de Smartphones" />
+      </label>
+
+      <!-- Categoria: técnico e empresa -->
+      <label class="campo-perfil" data-para="tecnico,empresa">Categoria de atuação
+        <select id="cad-categoria">
+          <option value="Manutenção de Computadores">Manutenção de Computadores</option>
+          <option value="Manutenção de Televisões">Manutenção de Televisões</option>
+          <option value="Manutenção de Celulares">Manutenção de Celulares</option>
+        </select>
+      </label>
+
+      <!-- Tipos de serviço: técnico e empresa -->
+      <fieldset class="campo-perfil" data-para="tecnico,empresa">
+        <legend>Tipos de serviço oferecidos</legend>
+        <label class="checkbox-inline"><input type="checkbox" value="online" class="cad-tiposervico" /> Online (vídeo chamada)</label>
+        <label class="checkbox-inline"><input type="checkbox" value="presencial_domicilio" class="cad-tiposervico" /> Presencial (domicílio)</label>
+        <label class="checkbox-inline"><input type="checkbox" value="presencial_loja" class="cad-tiposervico" /> Presencial (loja física)</label>
+      </fieldset>
+
+      <!-- Certificado / comprovação de experiência: técnico -->
+      <label class="campo-perfil" data-para="tecnico">Certificado ou comprovação de experiência (anexo)
+        <input type="file" id="cad-certificado-arquivo" accept=".pdf,.jpg,.jpeg,.png" />
+        <span class="field-hint">PDF ou imagem, até 5MB. Usado para validar o cadastro do técnico.</span>
+      </label>
+
+      <!-- Endereço exato: usado como fallback / correção da geolocalização -->
+      <fieldset class="campo-perfil" data-para="cliente,tecnico,empresa">
+        <legend>Endereço exato</legend>
+        <span class="field-hint" style="display:block;margin-bottom:8px;">
+          Usamos para garantir a localização certinha caso a geolocalização do dispositivo falhe ou fique imprecisa.
+        </span>
+        <label>Rua / Avenida
+          <input type="text" id="cad-end-rua" placeholder="Ex: Av. Dr. Lauro Porto" required />
+        </label>
+        <div class="field-row">
+          <label>Número
+            <input type="text" id="cad-end-numero" placeholder="123" required />
+          </label>
+          <label>CEP
+            <input type="text" id="cad-end-cep" placeholder="00000-000" required />
+          </label>
+        </div>
+        <label>Bairro
+          <input type="text" id="cad-end-bairro" placeholder="Ex: Siqueira Campos" required />
+        </label>
+        <div class="field-row">
+          <label>Cidade
+            <input type="text" id="cad-end-cidade" placeholder="Ex: Aracaju" required />
+          </label>
+          <label>Estado
+            <input type="text" id="cad-end-estado" placeholder="Ex: SE" maxlength="2" required />
+          </label>
+        </div>
+      </fieldset>
+
+      <label class="lgpd-box">
+        <input type="checkbox" id="cad-lgpd" required />
+        <span>Li e aceito os <a href="#" id="link-termos-lgpd">termos de privacidade (LGPD)</a> e autorizo o uso dos meus dados para o funcionamento do Resgate-Tech.</span>
+      </label>
+
+      <p class="form-error" id="cad-erro"></p>
+      <button type="submit" class="btn btn--primary btn--block">Criar conta</button>
+    </form>
+    <p class="sheet__hint">Já tem conta? <a href="#" id="link-ir-login">Entrar</a></p>
+  </div>
+</div>
+
+<!-- ======================= MODAL: TERMOS LGPD ======================= -->
+<div class="sheet-backdrop" id="backdrop-lgpd">
+  <div class="sheet sheet--form" id="sheet-lgpd">
+    <div class="sheet__handle"></div>
+    <h3>Termos de privacidade (LGPD)</h3>
+    <div style="font-size:.86rem; color:var(--ink-soft); line-height:1.6; display:flex; flex-direction:column; gap:10px;">
+      <p>O Resgate-Tech coleta e-mail, senha (criptografada), CPF ou CNPJ, endereço, dados de localização e, quando aplicável, o certificado ou comprovante de experiência do técnico.</p>
+      <p>Esses dados são usados apenas para: encontrar técnicos próximos, exibir e validar perfis, viabilizar avaliações e processar assinaturas de destaque de perfil.</p>
+      <p>Seus dados não são vendidos a terceiros. Você pode solicitar a exclusão da sua conta e dos seus dados a qualquer momento, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
+    </div>
+    <button class="btn btn--primary btn--block" id="btn-fechar-lgpd" style="margin-top:16px;">Entendi</button>
+  </div>
+</div>
+
+<!-- ======================= MODAL: MEU PERFIL ======================= -->
+<div class="sheet-backdrop" id="backdrop-meuperfil">
+  <div class="sheet sheet--form" id="sheet-meuperfil">
+    <div class="sheet__handle"></div>
+    <h3>Meu perfil</h3>
+
+    <div class="avatar-picker">
+      <div class="avatar-picker__img" id="mp-avatar-preview">?</div>
+      <button type="button" class="avatar-picker__btn" id="btn-trocar-foto">Alterar foto</button>
+      <input type="file" id="mp-foto-arquivo" accept=".jpg,.jpeg,.png" hidden />
+    </div>
+
+    <form id="form-meuperfil">
+      <label>Nome completo
+        <input type="text" id="mp-nome" required />
+      </label>
+      <label>E-mail
+        <input type="email" id="mp-email" disabled />
+      </label>
+      <div class="field-row">
+        <label>Telefone / WhatsApp
+          <input type="text" id="mp-telefone" placeholder="(00) 00000-0000" />
+        </label>
+        <label>Gênero
+          <select id="mp-genero">
+            <option value="">Prefiro não informar</option>
+            <option value="feminino">Feminino</option>
+            <option value="masculino">Masculino</option>
+            <option value="outro">Outro</option>
+          </select>
+        </label>
+      </div>
+
+      <fieldset>
+        <legend>Endereço exato</legend>
+        <span class="field-hint" style="display:block;margin-bottom:8px;">É essa localização que o app usa como sua posição no mapa.</span>
+        <label>Rua / Avenida
+          <input type="text" id="mp-end-rua" required />
+        </label>
+        <div class="field-row">
+          <label>Número
+            <input type="text" id="mp-end-numero" required />
+          </label>
+          <label>CEP
+            <input type="text" id="mp-end-cep" required />
+          </label>
+        </div>
+        <label>Bairro
+          <input type="text" id="mp-end-bairro" required />
+        </label>
+        <div class="field-row">
+          <label>Cidade
+            <input type="text" id="mp-end-cidade" required />
+          </label>
+          <label>Estado
+            <input type="text" id="mp-end-estado" maxlength="2" required />
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Verificação de identidade</legend>
+        <div class="verificacao-status" id="mp-verificacao-status">—</div>
+        <label style="margin-top:8px;">Enviar documento (RG, CNH ou CPF digitalizado)
+          <input type="file" id="mp-doc-arquivo" accept=".pdf,.jpg,.jpeg,.png" />
+        </label>
+        <button type="button" class="btn btn--ghost btn--block" id="btn-enviar-verificacao">Enviar para verificação</button>
+      </fieldset>
+
+      <p class="form-error" id="mp-erro"></p>
+      <p class="form-success" id="mp-sucesso"></p>
+      <button type="submit" class="btn btn--primary btn--block">Salvar alterações</button>
+      <button type="button" class="btn btn--ghost btn--block" id="btn-logout-perfil">Sair da conta</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= MODAL: NOVO CHAMADO ======================= -->
+<div class="sheet-backdrop" id="backdrop-novochamado">
+  <div class="sheet sheet--form" id="sheet-novochamado">
+    <div class="sheet__handle"></div>
+    <h3>Abrir chamado</h3>
+    <div id="novochamado-alvo-badge" class="chamado-alvo-badge" style="display:none;"></div>
+
+    <form id="form-novochamado">
+      <label class="campo-categoria-geral" data-para="geral">Categoria
+        <select id="nc-categoria">
+          <option value="Manutenção de Computadores">Manutenção de Computadores</option>
+          <option value="Manutenção de Televisões">Manutenção de Televisões</option>
+          <option value="Manutenção de Celulares">Manutenção de Celulares</option>
+        </select>
+      </label>
+
+      <label>Título do problema
+        <input type="text" id="nc-titulo" required placeholder="Ex: Celular não liga mais" />
+      </label>
+
+      <label>Descreva seu problema com o máximo de detalhes possível
+        <textarea id="nc-descricao" required rows="5" placeholder="Conte o que aconteceu, quando começou, o que você já tentou fazer, marca/modelo do aparelho etc. Quanto mais detalhes, mais fácil pro técnico te ajudar."></textarea>
+      </label>
+
+      <label>Tipo de serviço desejado
+        <select id="nc-tiposervico">
+          <option value="online">Online (vídeo chamada)</option>
+          <option value="presencial_domicilio">Presencial (domicílio)</option>
+          <option value="presencial_loja">Presencial (loja física)</option>
+        </select>
+      </label>
+
+      <p class="form-error" id="nc-erro"></p>
+      <button type="submit" class="btn btn--primary btn--block">Abrir chamado e iniciar conversa</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= MODAL: MEUS CHAMADOS ======================= -->
+<div class="sheet-backdrop" id="backdrop-chamados">
+  <div class="sheet" id="sheet-chamados">
+    <div class="sheet__handle"></div>
+    <h3 style="margin-bottom:14px;">Chamados</h3>
+    <div id="chamados-conteudo"></div>
+  </div>
+</div>
+
+<!-- ======================= MODAL: CHAT DO CHAMADO ======================= -->
+<div class="sheet-backdrop" id="backdrop-chat">
+  <div class="sheet sheet--chat" id="sheet-chat">
+    <div class="sheet__handle"></div>
+    <div id="chat-header" class="chat-header"></div>
+    <div id="chat-mensagens" class="chat-mensagens"></div>
+    <p class="form-error" id="chat-erro" style="padding:0 2px;"></p>
+    <form id="form-chat" class="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Digite sua mensagem…" autocomplete="off" />
+      <button type="submit" class="btn btn--primary btn--icon" aria-label="Enviar">➤</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= MODAL: FECHAR ACORDO ======================= -->
+<div class="sheet-backdrop" id="backdrop-fecharacordo">
+  <div class="sheet sheet--form" id="sheet-fecharacordo">
+    <div class="sheet__handle"></div>
+    <h3>Fechar acordo</h3>
+    <p class="field-hint" style="display:block;margin-bottom:14px;">
+      Ao confirmar, o endereço completo do cliente é liberado pra você e uma Ordem de Serviço é gerada — os dois lados ficam com uma cópia.
+    </p>
+    <form id="form-fecharacordo">
+      <label>Valor combinado (opcional)
+        <input type="text" id="fa-valor" placeholder="Ex: R$ 120,00" />
+      </label>
+      <label>Observações (opcional)
+        <textarea id="fa-observacoes" rows="3" placeholder="Ex: peça a ser trocada, prazo combinado, etc."></textarea>
+      </label>
+      <p class="form-error" id="fa-erro"></p>
+      <button type="submit" class="btn btn--primary btn--block">Confirmar e gerar Ordem de Serviço</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= MODAL: ORDEM DE SERVIÇO ======================= -->
+<div class="sheet-backdrop" id="backdrop-ordemservico">
+  <div class="sheet" id="sheet-ordemservico">
+    <div class="sheet__handle"></div>
+    <div id="os-conteudo"></div>
+    <button type="button" class="btn btn--primary btn--block" id="btn-imprimir-os" style="margin-top:14px;">🖨️ Imprimir / salvar PDF</button>
+  </div>
+</div>
+
+<button class="fab-close" id="btn-fechar-modais" aria-label="Fechar">✕</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/app.js?v=6"></script>
+</body>
+</html>
