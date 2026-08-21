@@ -1,21 +1,23 @@
 /**
  * routes/auth.js
  * -----------------------------------------------------------------------
- * Autenticação simples baseada no nosso "local storage" (db.json).
- *
- * QUANDO FORMOS PRO FIREBASE: trocamos createUserWithEmailAndPassword /
- * signInWithEmailAndPassword do Firebase Auth aqui dentro. O front-end
- * (public/js/app.js) já está escrito pra só falar com /api/auth/*, então
- * ele não precisa mudar — só o que acontece "por dentro" dessas rotas.
+ * Autenticação com o Firebase Authentication de verdade (via
+ * lib/firebaseAuthRest.js) + perfil do usuário salvo no Firestore.
+ * A senha nunca é guardada por nós — quem cuida disso é o Firebase.
+ * O documento do usuário no Firestore usa o mesmo id (uid) que o
+ * Firebase Authentication gera, então as duas coisas ficam sempre
+ * amarradas uma à outra.
  * -----------------------------------------------------------------------
  */
 
 const express = require("express");
 const router = express.Router();
 const db = require("../lib/db");
+const { criarContaFirebase, autenticarFirebase } = require("../lib/firebaseAuthRest");
+const { firestore } = require("../lib/firebaseAdmin");
 
 // Cadastro de cliente, técnico autônomo ou empresa
-router.post("/register", (req, res) => {
+router.post("/register", async (req, res) => {
   const { email, senha, tipo, dadosPerfil } = req.body;
 
   if (!email || !senha || !tipo) {
@@ -24,29 +26,17 @@ router.post("/register", (req, res) => {
   if (!["cliente", "tecnico", "empresa"].includes(tipo)) {
     return res.status(400).json({ erro: "tipo deve ser cliente, tecnico ou empresa." });
   }
-
-  const jaExiste = db.query("users", (u) => u.email === email)[0];
-  if (jaExiste) {
-    return res.status(409).json({ erro: "Já existe uma conta com esse e-mail." });
-  }
-
-  // Aceite dos termos LGPD é obrigatório pra qualquer tipo de conta
   if (!dadosPerfil?.aceitouLgpd) {
     return res.status(400).json({ erro: "É preciso aceitar os termos da LGPD para criar a conta." });
   }
   if (!dadosPerfil?.nome) {
     return res.status(400).json({ erro: "Nome completo é obrigatório." });
   }
-
-  // Endereço exato é obrigatório — é o que garante a localização certa
-  // caso a geolocalização do dispositivo falhe ou venha imprecisa
   const end = dadosPerfil?.enderecoExato;
   const enderecoCompleto = end && ["rua", "numero", "bairro", "cidade", "estado", "cep"].every((campo) => end[campo]);
   if (!enderecoCompleto) {
     return res.status(400).json({ erro: "Endereço exato (rua, número, bairro, cidade, estado e CEP) é obrigatório." });
   }
-
-  // Validação básica por tipo de perfil (conforme requisitos do projeto)
   if (tipo === "empresa" && !dadosPerfil?.cnpj) {
     return res.status(400).json({ erro: "CNPJ é obrigatório para perfil empresarial." });
   }
@@ -60,76 +50,92 @@ router.post("/register", (req, res) => {
     return res.status(400).json({ erro: "CPF é obrigatório para cadastro de cliente." });
   }
 
-  let perfilId = null;
-  if (tipo === "tecnico" || tipo === "empresa") {
-    const perfil = db.create(
-      "profiles",
-      {
-        userId: null,
-        tipo,
-        nome: dadosPerfil.nome || email,
-        categoria: dadosPerfil.categoria || "Geral",
-        cpf: dadosPerfil.cpf || null,
-        cnpj: dadosPerfil.cnpj || null,
-        certificado: dadosPerfil.certificado || null,
-        certificadoUrl: dadosPerfil.certificadoUrl || null,
-        lat: dadosPerfil.lat ?? null,
-        lng: dadosPerfil.lng ?? null,
-        endereco: dadosPerfil.endereco || "",
-        enderecoExato: dadosPerfil.enderecoExato || null,
-        localizacaoOrigem: dadosPerfil.localizacaoOrigem || "geolocalizacao_dispositivo",
-        tiposServico: dadosPerfil.tiposServico || [],
-        estrelasMedia: 0,
-        avaliacoesCount: 0,
-        boost: false,
-        bio: dadosPerfil.bio || "",
-        ativo: true
-      },
-      "prof"
-    );
-    perfilId = perfil.id;
-  }
+  try {
+    // 1) cria a conta no Firebase Authentication (aqui é validado se o e-mail já existe, senha fraca, etc.)
+    const { uid, idToken } = await criarContaFirebase(email, senha);
 
-  const user = db.create(
-    "users",
-    {
+    // 2) cria o perfil de negócio (técnico/empresa) no Firestore, se for o caso
+    let perfilId = null;
+    if (tipo === "tecnico" || tipo === "empresa") {
+      const perfil = await db.create(
+        "profiles",
+        {
+          userId: uid,
+          tipo,
+          nome: dadosPerfil.nome,
+          categoria: dadosPerfil.categoria || "Geral",
+          cpf: dadosPerfil.cpf || null,
+          cnpj: dadosPerfil.cnpj || null,
+          certificado: dadosPerfil.certificado || null,
+          certificadoUrl: dadosPerfil.certificadoUrl || null,
+          lat: dadosPerfil.lat ?? null,
+          lng: dadosPerfil.lng ?? null,
+          endereco: dadosPerfil.endereco || "",
+          enderecoExato: dadosPerfil.enderecoExato || null,
+          localizacaoOrigem: dadosPerfil.localizacaoOrigem || "geolocalizacao_dispositivo",
+          tiposServico: dadosPerfil.tiposServico || [],
+          estrelasMedia: 0,
+          avaliacoesCount: 0,
+          boost: false,
+          bio: dadosPerfil.bio || "",
+          ativo: true
+        },
+        "prof"
+      );
+      perfilId = perfil.id;
+    }
+
+    // 3) cria o documento do usuário no Firestore, usando o MESMO id (uid) do Firebase Auth —
+    // por isso usamos .doc(uid).set() direto em vez de db.create (que geraria outro id aleatório)
+    const usuario = {
       email,
-      senha,
       tipo,
       perfilId,
-      nome: dadosPerfil?.nome || null,
-      cpf: dadosPerfil?.cpf || null,
-      telefone: dadosPerfil?.telefone || null,
-      genero: dadosPerfil?.genero || null,
+      nome: dadosPerfil.nome,
+      cpf: dadosPerfil.cpf || null,
+      telefone: dadosPerfil.telefone || null,
+      genero: dadosPerfil.genero || null,
       fotoUrl: null,
-      lat: dadosPerfil?.lat ?? null,
-      lng: dadosPerfil?.lng ?? null,
-      endereco: dadosPerfil?.endereco || "",
-      enderecoExato: dadosPerfil?.enderecoExato || null,
+      lat: dadosPerfil.lat ?? null,
+      lng: dadosPerfil.lng ?? null,
+      endereco: dadosPerfil.endereco || "",
+      enderecoExato: dadosPerfil.enderecoExato || null,
       verificacao: { status: "nao_enviado", documentoUrl: null },
       aceitouLgpd: true,
-      aceitouLgpdEm: new Date().toISOString()
-    },
-    "user"
-  );
+      aceitouLgpdEm: new Date().toISOString(),
+      createdAt: new Date().toISOString()
+    };
+    await firestore.collection("users").doc(uid).set(usuario);
 
-  if (perfilId) db.update("profiles", perfilId, { userId: user.id });
+    if (perfilId) await db.update("profiles", perfilId, { userId: uid });
 
-  const { senha: _omit, ...userSemSenha } = user;
-  res.status(201).json({ usuario: userSemSenha, token: `mock-token-${user.id}` });
+    res.status(201).json({ usuario: { id: uid, ...usuario }, token: idToken });
+  } catch (err) {
+    console.error("Erro no cadastro:", err.message);
+    res.status(400).json({ erro: err.message });
+  }
 });
 
 // Login
-router.post("/login", (req, res) => {
+router.post("/login", async (req, res) => {
   const { email, senha } = req.body;
-  const user = db.query("users", (u) => u.email === email && u.senha === senha)[0];
-
-  if (!user) {
-    return res.status(401).json({ erro: "E-mail ou senha inválidos." });
+  if (!email || !senha) {
+    return res.status(400).json({ erro: "email e senha são obrigatórios." });
   }
 
-  const { senha: _omit, ...userSemSenha } = user;
-  res.json({ usuario: userSemSenha, token: `mock-token-${user.id}` });
+  try {
+    const { uid, idToken } = await autenticarFirebase(email, senha);
+    const doc = await firestore.collection("users").doc(uid).get();
+
+    if (!doc.exists) {
+      return res.status(404).json({ erro: "Conta autenticada, mas o perfil não foi encontrado. Fale com o suporte." });
+    }
+
+    res.json({ usuario: { id: uid, ...doc.data() }, token: idToken });
+  } catch (err) {
+    console.error("Erro no login:", err.message);
+    res.status(401).json({ erro: err.message });
+  }
 });
 
 module.exports = router;

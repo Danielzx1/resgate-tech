@@ -2,22 +2,81 @@
 
 > "Encontre um técnico especializado na área de tecnologia"
 
-MVP funcional cobrindo o mapa mental do projeto, com armazenamento local
-(arquivo JSON no servidor + localStorage no navegador) pronto para migrar
-para o Firebase quando vocês quiserem.
+Agora rodando 100% em cima do **Firebase** (Firestore + Authentication) e
+**Cloudinary** (fotos/certificados) — chega de dados sumirem toda vez que
+o servidor reinicia. É o mesmo padrão do projeto Selma Crochê.
+
+## ⚠️ Antes de rodar: configure as credenciais
+
+O app não sobe sem isso — sem Firebase configurado, `npm start` já para
+de propósito com uma mensagem explicando o que falta.
+
+### 1. Crie um projeto no Firebase
+Em [console.firebase.google.com](https://console.firebase.google.com) → "Adicionar projeto" (pode desativar o Google Analytics, não precisa).
+
+### 2. Ative o Authentication
+No menu lateral → **Build → Authentication → Get started** → aba
+"Sign-in method" → ative o provedor **E-mail/senha**.
+
+### 3. Ative o Firestore
+No menu lateral → **Build → Firestore Database → Create database** →
+pode começar em modo de teste (dá pra travar as regras de segurança
+depois, quando o app tiver mais maturidade).
+
+### 4. Pegue as 4 credenciais do Firebase
+- **FIREBASE_API_KEY**: Configurações do projeto (ícone de engrenagem) →
+  aba Geral → "Chave de API da Web".
+- **FIREBASE_PROJECT_ID**, **FIREBASE_CLIENT_EMAIL**, **FIREBASE_PRIVATE_KEY**:
+  Configurações do projeto → aba "Contas de serviço" → botão "Gerar nova
+  chave privada" → baixa um `.json` com os 3 campos (`project_id`,
+  `client_email`, `private_key`).
+
+### 5. Crie uma conta no Cloudinary (grátis)
+Em [cloudinary.com](https://cloudinary.com) → cadastro grátis → o
+Dashboard já mostra **Cloud name**, **API Key** e **API Secret** na tela
+inicial.
+
+### 6. Preencha o `.env`
+```bash
+cp .env.example .env
+```
+Abra o `.env` e cole os 7 valores (4 do Firebase + 3 do Cloudinary).
+**Atenção com o `FIREBASE_PRIVATE_KEY`**: copie o valor `private_key` do
+JSON baixado exatamente como está (com as aspas e os `\n` literais),
+numa linha só — é assim que já vem no arquivo baixado, só colar.
 
 ## Como rodar localmente
 
 ```bash
 npm install
+npm run seed     # popula o Firestore com as contas/dados de demonstração
 npm start
 ```
 
-Abra `http://localhost:3000`. O navegador vai pedir permissão de
-localização — aceite para ver os técnicos calculados por distância real
-(fórmula de Haversine). Se negar, o app cai para Salvador-BA como padrão.
+Abra `http://localhost:3000`.
 
-**Login de teste (seed):** `carlos.tecnico@email.com` / `123456`
+**Contas de teste (senha `123456` pra todas, criadas pelo `npm run seed`):**
+- `carlos.tecnico@email.com` — técnico, Manutenção de Celulares
+- `informatica.bahia@email.com` — empresa, Manutenção de Computadores
+- `juliana.tvs@email.com` — técnica, Manutenção de Televisões
+- `maria.cliente@email.com` — cliente (já com um chamado aberto esperando um técnico de celular aceitar)
+
+## Como colocar no ar (Render)
+
+1. Suba o código pro GitHub (sem o `.env` — ele já está no `.gitignore`).
+2. No [Render](https://render.com) → New → Web Service → conecte o repositório.
+   O `render.yaml` já deixa configurado build (`npm install`) e start (`npm start`).
+3. Em **Environment**, adicione as 7 variáveis do `.env` (os mesmos valores).
+4. Deploy. Depois do primeiro deploy, rode o seed **uma vez** — no shell
+   do Render (aba "Shell" do serviço) rode `npm run seed`, ou rode
+   localmente com as mesmas credenciais de produção no seu `.env`.
+
+A partir daqui, reiniciar o serviço ou fazer um novo deploy **não apaga
+mais nada** — é isso que estava causando aquele bug de sessão/chat
+"fantasma" que a gente vinha caçando: antes, cada reinício do servidor
+local voltava o banco pro estado inicial do zip, mas o navegador
+continuava com uma sessão antiga guardada, gerando os 404 que a gente
+via no console.
 
 ## O que já está implementado (mapeado no mind map)
 
@@ -31,37 +90,75 @@ localização — aceite para ver os técnicos calculados por distância real
 | Assinaturas — impulsionar perfil | `PATCH /api/profiles/:id/boost`, perfis com `boost:true` aparecem primeiro na busca e ganham selo "Destaque" dourado no mapa e na lista |
 | Forma de lucro (% em cima do serviço) | ainda não precisa de tela — é regra de cobrança que entra quando o pagamento for integrado |
 
-## Arquitetura de dados (importante para a migração pro Firebase)
+## Arquitetura de dados
 
-Toda leitura/escrita passa por `lib/db.js`, que hoje grava em
-`data/db.json` (funciona como um "local storage" do lado do servidor).
-As funções (`getAll`, `getById`, `create`, `update`, `remove`, `query`)
-têm a mesma cara de uma coleção do Firestore de propósito.
+Toda leitura/escrita passa por `lib/db.js`, que fala com o **Firestore**
+através do Firebase Admin SDK (`lib/firebaseAdmin.js`). As funções
+(`getAll`, `getById`, `create`, `update`, `remove`, `query`) têm sempre a
+mesma assinatura — foi assim desde o início, de propósito, exatamente
+pra essa migração não exigir mudar nada nas rotas (`routes/*.js`), só o
+"motor" por dentro do `lib/db.js`.
 
-**Quando formos subir pro Firebase:**
-1. Trocar o conteúdo de `lib/db.js` por chamadas ao Firestore
-   (`getDocs`, `addDoc`, `updateDoc`, `deleteDoc`) — mesmas assinaturas.
-2. Trocar `routes/auth.js` por Firebase Authentication
-   (`createUserWithEmailAndPassword` / `signInWithEmailAndPassword`),
-   mantendo o perfil (CNPJ/CPF/certificado) no Firestore, igual já
-   fizemos no projeto da Selma Crochê.
-3. O front-end (`public/js/app.js`) não muda quase nada — ele já fala
-   só com `/api/...`.
-
-No navegador, a sessão do usuário logado fica em `localStorage`
-(`resgate_session`) e o tema claro/escuro em `resgate_theme` — isso
-também é o padrão pronto pra virar Firebase Auth sem reescrever a tela.
+- **Autenticação**: `lib/firebaseAuthRest.js` fala com a API REST do
+  Firebase Authentication (Identity Toolkit) — criamos e autenticamos
+  contas de verdade, sem guardar senha em lugar nenhum do nosso banco.
+  O documento do usuário no Firestore usa o mesmo `uid` gerado pelo
+  Firebase Auth, então as duas coisas ficam sempre amarradas.
+- **Arquivos** (fotos de perfil, certificados, documentos de
+  verificação): `lib/cloudinary.js` + `routes/upload.js` — guardados no
+  Cloudinary, não no disco do servidor (que em serviços como o Render é
+  apagado a cada deploy).
+- **Sessão no navegador**: continua em `sessionStorage`
+  (`resgate_session`, isolada por aba) e o tema em `localStorage`
+  (`resgate_theme`) — nada mudou aqui, já era assim desde antes.
+- O **front-end (`public/js/app.js`) não mudou nada** nessa migração —
+  ele já falava só com `/api/...`, então a troca foi inteiramente por
+  trás da API.
 
 ## Design
 
 Paleta roxa (base do estilo Uber) com dourado como cor de destaque para
 perfis "impulsionados" (empresas/técnicos que assinam o plano de
 destaque), inspirado no contraste preto/vermelho do iFood. O mapa usa
-tiles do OpenStreetMap com um filtro CSS para ficar no tom roxo-escuro,
-como o mapa noturno da Uber. Tipografia: Space Grotesk (títulos),
-Inter (texto) e JetBrains Mono (distância, avaliações — números).
+tiles do CARTO Voyager (visual claro, parecido com o Google Maps).
+Tipografia: Space Grotesk (títulos), Inter (texto) e JetBrains Mono
+(distância, avaliações — números).
 
-## Ajustes desta rodada
+## Ajustes desta rodada (6) — migração pro Firebase + Cloudinary + deploy
+
+- **Problema real por trás do bug do chat**: o `lib/db.js` antigo
+  gravava tudo num arquivo `data/db.json` local. Toda vez que o
+  servidor era reiniciado a partir de uma pasta nova (ex: um zip
+  baixado de novo), o banco voltava pro estado inicial — mas a sessão
+  guardada no navegador continuava apontando pros IDs antigos, gerando
+  os 404 em `/api/users/...` e `/api/profiles/...` que a gente viu no
+  console. Com o Firestore, isso não acontece mais: os dados persistem
+  de verdade, independente de quantas vezes o servidor reinicia.
+- **`lib/db.js` reescrito para o Firestore**, mantendo a mesma
+  assinatura de funções — todas as rotas (`auth`, `profiles`,
+  `technicians`, `chamados`, `users`) foram atualizadas pra usar
+  `async/await`, já que o Firestore é assíncrono.
+- **Autenticação real com o Firebase** (`lib/firebaseAuthRest.js`):
+  `POST /api/auth/register` e `POST /api/auth/login` agora criam e
+  autenticam contas de verdade no Firebase Authentication. A senha
+  nunca é guardada no nosso banco.
+- **Upload pro Cloudinary** (`lib/cloudinary.js` +
+  `routes/upload.js` reescrito): fotos de perfil, certificados e
+  documentos de verificação agora ficam permanentes, mesmo depois de um
+  redeploy.
+- **`scripts/seed.js` novo**: popula o Firestore E cria as contas
+  correspondentes no Firebase Authentication de uma vez
+  (`npm run seed`) — seguro rodar mais de uma vez.
+- Testei a lógica inteira (cadastro → login → busca por proximidade →
+  criar chamado → aceitar → chat → fechar acordo → liberar endereço →
+  Ordem de Serviço) rodando o servidor de verdade contra um Firestore
+  simulado — os 14 passos do fluxo bateram certinho. O que eu não
+  consigo testar daqui é a conexão com o SEU projeto Firebase real (não
+  tenho acesso à internet nesse ambiente) — por isso vale rodar
+  `npm start` localmente com as credenciais reais antes de fazer deploy,
+  só pra confirmar que conecta.
+
+## Ajustes de rodadas anteriores
 
 - **Mapa mais claro (estilo Google Maps):** trocamos o tile escuro roxo
   pelos tiles CARTO Voyager, que são gratuitos e têm as cores de
@@ -196,7 +293,8 @@ ou uma mensagem vinda do backend).
 
 ## Próximos passos sugeridos
 
-- Migrar `lib/db.js` e `routes/auth.js` para Firebase (Firestore + Auth)
-- Upload de foto de perfil (Cloudinary, como no projeto da Selma)
+- Travar as regras de segurança do Firestore (hoje em modo de teste, liberado)
 - Tela de pagamento/assinatura para o boost de perfil
 - Chat ou chamada de vídeo para o serviço "online"
+- Notificação push pro técnico quando um chamado novo aparece
+- Painel pro cliente marcar o serviço como "concluído" e avaliar

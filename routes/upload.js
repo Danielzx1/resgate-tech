@@ -1,54 +1,57 @@
 /**
  * routes/upload.js
  * -----------------------------------------------------------------------
- * Upload de arquivos (hoje: certificado/comprovante do técnico autônomo).
- * Guarda os arquivos em public/uploads e devolve a URL pública.
+ * Upload de arquivos (foto de perfil, certificado do técnico, documento
+ * de verificação) — guardado no Cloudinary, não no disco do servidor.
  *
- * QUANDO FORMOS PRO FIREBASE: trocamos o multer.diskStorage por upload
- * pro Cloudinary (mesmo padrão já usado no projeto Selma Crochê, pra não
- * depender do plano pago do Firebase Storage) — só essa rota muda, o
- * front-end continua chamando POST /api/upload normalmente.
+ * Isso importa especialmente agora que o app vai ficar online: no Render
+ * (e na maioria dos serviços de hospedagem grátis) o disco é EFÊMERO —
+ * some a cada novo deploy ou reinício. Guardando no Cloudinary, os
+ * arquivos ficam permanentes de verdade.
  * -----------------------------------------------------------------------
  */
 
 const express = require("express");
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
+const cloudinary = require("../lib/cloudinary");
 
 const router = express.Router();
 
-const UPLOAD_DIR = path.join(__dirname, "..", "public", "uploads");
-if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-
-const TIPOS_PERMITIDOS = [".pdf", ".jpg", ".jpeg", ".png"];
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const nomeUnico = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`;
-    cb(null, nomeUnico);
-  }
-});
+const TIPOS_PERMITIDOS = ["application/pdf", "image/jpeg", "image/jpg", "image/png"];
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
   fileFilter: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (!TIPOS_PERMITIDOS.includes(ext)) {
+    if (!TIPOS_PERMITIDOS.includes(file.mimetype)) {
       return cb(new Error("Formato não permitido. Use PDF, JPG ou PNG."));
     }
     cb(null, true);
   }
 });
 
+function enviarParaCloudinary(buffer) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream({ folder: "resgate-tech", resource_type: "auto" }, (err, result) => {
+      if (err) return reject(err);
+      resolve(result);
+    });
+    stream.end(buffer);
+  });
+}
+
 router.post("/", (req, res) => {
-  upload.single("arquivo")(req, res, (err) => {
+  upload.single("arquivo")(req, res, async (err) => {
     if (err) return res.status(400).json({ erro: err.message });
     if (!req.file) return res.status(400).json({ erro: "Nenhum arquivo enviado." });
-    res.status(201).json({ url: `/uploads/${req.file.filename}` });
+
+    try {
+      const resultado = await enviarParaCloudinary(req.file.buffer);
+      res.status(201).json({ url: resultado.secure_url });
+    } catch (erroUpload) {
+      console.error("Erro no upload pro Cloudinary:", erroUpload);
+      res.status(500).json({ erro: "Erro ao enviar o arquivo. Tente novamente." });
+    }
   });
 });
 
